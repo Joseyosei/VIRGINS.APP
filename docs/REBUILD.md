@@ -45,3 +45,6 @@ See [web preview](WEB.md). Integrated synthetic development environment; product
 
 ## Stage 9 implementation
 See [mobile development previews](MOBILE.md). Native debug clients only; physical iPhone distribution, shared staging, production services and store release remain pending.
+
+## Stage 10 testing phase
+See [local and device QA](TEST.md). Physical-device and production readiness acceptance remain pending; no launch approval.

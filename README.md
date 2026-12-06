@@ -45,3 +45,6 @@ See [VIRGINS WEB](docs/WEB.md) for local synthetic-only UI setup. Public signup 
 
 ## Stage 9 native mobile previews
 See [VIRGINS MOBILE](docs/MOBILE.md) for Android emulator and iOS simulator setup, capture limitations and test distribution gates.
+
+## Stage 10 local testing
+See [VIRGINS TEST](docs/TEST.md). From WSL/Linux with Docker, Node 22 and PostgreSQL client installed, run `bash scripts/preview-local.sh start` for the synthetic-only web preview.
