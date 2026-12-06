@@ -151,7 +151,10 @@ struct MemberView: View {
             screen = title
             rows = (data[key] as? [[String: Any]] ?? []).compactMap { d in
                 guard let id = d["id"] as? String, let name = d["displayName"] as? String else { return nil }
-                return Member(id: id, name: name, detail: (d["bio"] as? String ?? "") + (d["score"] as? Int).map { " · Compatibility: \($0)/100" } .orEmpty + (d["unreadCount"] as? Int).map { " · \($0) unread" }.orEmpty)
+                let bio = d["bio"] as? String ?? ""
+                let score = (d["score"] as? Int).map { " · Compatibility: \($0)/100" } ?? ""
+                let unread = (d["unreadCount"] as? Int).map { " · \($0) unread" } ?? ""
+                return Member(id: id, name: name, detail: bio + score + unread)
             }
             notice = rows.isEmpty ? "Nothing to show." : ""
         }
@@ -169,12 +172,13 @@ struct MemberView: View {
         guard !busy, !hidden, !captured, phase == .active else { return }
         busy = true; notice = ""; let mark = generation; let auth = authenticated ? token : nil
         Task { @MainActor in
-            defer { busy = false }
             do {
                 let data = try await PreviewAPI.call(path, body: body, token: auth)
-                guard mark == generation, !hidden, !captured, phase == .active else { return }
+                guard mark == generation, !hidden, !captured, phase == .active else { busy = false; return }
+                busy = false
                 done(data)
             } catch {
+                busy = false
                 guard mark == generation, !hidden else { return }
                 let e = error as NSError
                 if e.domain == "PreviewHTTP" && e.code == 401 && authenticated { reset() }

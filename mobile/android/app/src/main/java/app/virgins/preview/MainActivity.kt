@@ -78,7 +78,17 @@ class MainActivity : Activity() {
                 }
                 val status = request.responseCode
                 val stream = if(status in 200..299) request.inputStream else request.errorStream
-                val bytes = stream?.use { it.readNBytes(262145) } ?: byteArrayOf()
+                val bytes = stream?.use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(4096)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (output.size() + count > 262144) throw IllegalStateException("Response too large")
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                } ?: byteArrayOf()
                 if(bytes.size>262144) throw IllegalStateException("Response too large")
                 val data = JSONObject(String(bytes, Charsets.UTF_8))
                 runOnUiThread {
