@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   postgres:
-    runs-on: ubuntu-latest
+    # Pin a runner supported by the exact Playwright QA version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
       postgres:
