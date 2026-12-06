@@ -1,0 +1,31 @@
+# Local development only; never expose this database publicly or use real member data.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: virgins_dev
+      POSTGRES_USER: virgins_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    secrets:
+      - postgres_admin_password
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - private_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U virgins_admin -d virgins_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+secrets:
+  postgres_admin_password:
+    file: .secrets/postgres_admin_password
+volumes:
+  postgres_data:
+networks:
+  private_db:
+    internal: true

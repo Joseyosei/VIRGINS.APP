@@ -1,0 +1,35 @@
+name: Clean Foundation CI
+on:
+  push:
+    branches: [main, 'rebuild/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build preview
+        run: npm run build
+      - name: Automated tests
+        run: npm test
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Verify public launch remains blocked
+        run: node scripts/release-gate.mjs --assert-blocked
+      - name: Package static landing preview
+        run: npm run release:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virgins-public-landing-preview
+          path: release-output/public-preview/
+          if-no-files-found: error
+          retention-days: 14

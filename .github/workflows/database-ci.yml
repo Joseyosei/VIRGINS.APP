@@ -1,0 +1,92 @@
+name: PostgreSQL Integration CI
+on:
+  push:
+    branches: [main, 'rebuild/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    # Pin a runner supported by the exact Playwright QA version.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: virgins_test
+          POSTGRES_USER: virgins_admin
+          POSTGRES_PASSWORD: synthetic-ci-admin-not-a-production-password
+          POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U virgins_admin -d virgins_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGDATABASE: virgins_test
+      PGSSLMODE: disable
+      # Synthetic, ephemeral CI credentials only. No production secrets or real member data.
+      VIRGINS_MIGRATION_PASSWORD: synthetic-ci-migration-role-password-not-production
+      VIRGINS_PROBE_PASSWORD: synthetic-ci-probe-role-password-not-production
+      VIRGINS_IDENTITY_PASSWORD: synthetic-ci-identity-role-password-not-production
+      VIRGINS_MATCH_PASSWORD: synthetic-ci-matching-role-password-not-production
+      VIRGINS_CONNECT_PASSWORD: synthetic-ci-connect-role-password-not-production
+      VIRGINS_SECURE_PASSWORD: synthetic-ci-secure-role-password-not-production
+      VIRGINS_PLUS_PASSWORD: synthetic-ci-plus-role-password-not-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+      - name: Bootstrap restricted roles
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: virgins_admin
+          PGPASSWORD: synthetic-ci-admin-not-a-production-password
+        run: bash scripts/db-bootstrap.sh
+      - name: Migrations and integration tests
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: bash scripts/db-test.sh
+      - name: Identity HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/identity.integration.mjs
+      - name: Matching HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/matching.integration.mjs
+      - name: Messaging HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/connect.integration.mjs
+      - name: Moderation HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/secure.integration.mjs
+      - name: Billing HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/plus.integration.mjs
+      - name: Integrated web preview HTTP and PostgreSQL
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/web.integration.mjs
+      - name: Install isolated browser QA tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/virgins-browser-qa" --no-save --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/virgins-browser-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real Chromium browser smoke tests
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          VIRGINS_QA_PLAYWRIGHT: ${{ runner.temp }}/virgins-browser-qa/node_modules/playwright
+        run: node --test database/tests/browser.integration.mjs
+      - name: Verify migration drift and missing-file rejection
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: bash scripts/test-migration-guards.sh
