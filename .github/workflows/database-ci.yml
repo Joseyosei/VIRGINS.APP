@@ -25,7 +25,6 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       PGHOST: 127.0.0.1
-      PGPORT: ${{ job.services.postgres.ports[5432] }}
       PGDATABASE: virgins_test
       PGSSLMODE: disable
       # Synthetic, ephemeral CI credentials only. No production secrets or real member data.
@@ -37,8 +36,11 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
       - name: Bootstrap restricted roles
         env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
           PGUSER: virgins_admin
           PGPASSWORD: synthetic-ci-admin-not-a-production-password
         run: bash scripts/db-bootstrap.sh
       - name: Migrations and integration tests
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: bash scripts/db-test.sh
