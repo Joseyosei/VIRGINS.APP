@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {request} from 'node:http';
 import {createApp} from '../server/app.mjs';
 import {createWebPreview} from '../server/web/preview.mjs';
 test('default public preview does not expose integrated app',async()=>{
@@ -17,6 +18,10 @@ test('private application uses restrictive host and CSP policy',async()=>{
   const r=await fetch(base+'/app');assert.equal(r.status,200);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(await r.text(),/id="workspace" hidden/);
   const source=await (await fetch(base+'/app.js')).text();
   assert.doesNotMatch(source,/localStorage|sessionStorage|innerHTML/);assert.match(source,/textContent/);assert.match(source,/visibilitychange/);
-  assert.equal((await fetch(base+'/app',{headers:{host:'evil.invalid'}})).status,403);
+  const invalidHost=await new Promise((resolve,reject)=>{
+   const req=request(base+'/app',{headers:{Host:'evil.invalid'}},res=>{res.resume();resolve(res.statusCode);});
+   req.on('error',reject);req.end();
+  });
+  assert.equal(invalidHost,403);
  }finally{s.closeAllConnections();await new Promise(resolve=>s.close(resolve));}
 });
