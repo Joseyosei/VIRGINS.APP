@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, Mail, ArrowRight, CheckCircle, Loader2, Share2, Copy, MapPin, User, Heart, Calendar, BookOpen, Inbox, AlertCircle, Camera, X, Plus, Info, Compass, Sparkles, Wand2, SearchCode, ChevronLeft, Image as ImageIcon } from 'lucide-react';
+import { ShieldCheck, Mail, ArrowRight, CheckCircle, Loader2, Share2, Copy, MapPin, User, Heart, Calendar, BookOpen, Inbox, AlertCircle, Camera, X, Plus, Info, Compass, Sparkles, Wand2, SearchCode, ChevronLeft, Lock, Image as ImageIcon } from 'lucide-react';
 import { PageView } from '../types';
 import { analyzeProfilePhoto, aiEditPhoto } from '../services/geminiService';
 
