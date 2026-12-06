@@ -30,3 +30,6 @@ See [VIRGINS ID](IDENTITY.md) for the isolated account lifecycle and remaining p
 
 ## Stage 4 implementation
 See [matching preview](MATCHING.md). No public membership or production release.
+
+## Stage 5 implementation
+See [messaging preview](CONNECT.md). Public membership remains closed.

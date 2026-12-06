@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 // never arguments or logs. No production subprocess-based database driver.
 export function createPgIdentity(env=process.env){return createPgService(env,'virgins_identity','identity_api');}
 export function createPgMatch(env=process.env){return createPgService(env,'virgins_match','match_api');}
+export function createPgConnect(env=process.env){return createPgService(env,'virgins_connect','connect_api');}
 function createPgService(env,role,schema){
  if(!['virgins_dev','virgins_test'].includes(env.PGDATABASE)||env.PGUSER!==role||
  !['127.0.0.1','localhost','::1'].includes(env.PGHOST)||!env.PGPASSWORD||
@@ -23,7 +24,7 @@ function createPgService(env,role,schema){
    child.on('error',()=>finish(Error('Identity database unavailable')));
    child.stdin.on('error',()=>finish(Error('Identity database input failed')));
    child.stderr.resume();
-   child.stdout.on('data',chunk=>{output+=chunk;if(output.length>32000){child.kill();finish(Error('Identity database response too large'));}});
+   child.stdout.on('data',chunk=>{output+=chunk;if(output.length>262144){child.kill();finish(Error('Identity database response too large'));}});
    child.on('close',code=>{if(code!==0)return finish(Error('Identity database rejected request'));try{finish(null,JSON.parse(output));}catch{finish(Error('Invalid identity database response'));}});
    child.stdin.end("SELECT "+schema+".command('"+op+"',convert_from(decode('"+payload+"','base64'),'UTF8')::jsonb);\n");
   });}finally{active--;}

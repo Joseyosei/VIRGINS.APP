@@ -30,3 +30,6 @@ See [VIRGINS ID](docs/IDENTITY.md) for the synthetic-only account lifecycle, con
 
 ## Stage 4 matching preview
 See [VIRGINS MATCH](docs/MATCHING.md) for synthetic-only discovery, reciprocal likes, matching and blocking.
+
+## Stage 5 messaging preview
+See [VIRGINS CONNECT](docs/CONNECT.md) for synthetic-only private text messaging and unread state.
