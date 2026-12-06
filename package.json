@@ -64,7 +64,8 @@
     "vite": "^5.2.11",
     "@types/react-dom": "^18.2.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "tsx": "^4.19.0"
+    "tsx": "^4.19.0",
+    "tailwindcss": "^4.2.0"
   },
   "private": true
 }

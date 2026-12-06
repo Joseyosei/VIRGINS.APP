@@ -18,6 +18,10 @@ jobs:
       - run: npm test
       # New missing direct dependencies require a regenerated lockfile before merge.
       - run: npm install --package-lock-only --ignore-scripts
-      - run: npm ci
+      - name: Install dependencies
+        id: install
+        run: npm ci
       - run: npm run build
-      - run: npm audit --audit-level=high
+      - name: Dependency security audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit --audit-level=high
