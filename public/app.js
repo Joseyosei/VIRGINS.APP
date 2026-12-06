@@ -12,7 +12,7 @@ async function api(path,body,auth=true){
  const data=await r.json();if(ownEpoch!==epoch)throw Error('View changed');
  if(!r.ok){if(r.status===401&&auth){token=null;reset();}throw Error(data.error||'Request failed');}return data;
 }
-async function run(action){if(busy)return;busy=true;const start=epoch;feedback('');try{await action();}catch(e){if(start===epoch)feedback(e.message==='View changed'?'':e.message);}finally{busy=false;}}
+async function run(action){if(busy)return;busy=true;const start=epoch;feedback('');try{await action();}catch(e){if(e.message!=='View changed'&&(start===epoch||(!hidden&&token)))feedback(e.message);}finally{busy=false;}}
 function reset(){epoch++;token=null;hidden=true;$('workspace').hidden=true;$('view').replaceChildren();$('shield').hidden=true;$('gate').hidden=false;feedback('');renderAuth();}
 function conceal(){if(!token)return;epoch++;hidden=true;$('workspace').hidden=true;$('view').replaceChildren();$('shield').hidden=false;feedback('');}
 function show(){if(!token||document.visibilityState!=='visible'||!document.hasFocus())return;hidden=false;epoch++;$('gate').hidden=true;$('shield').hidden=true;$('workspace').hidden=false;return render();}

@@ -10,3 +10,10 @@ Registration, login, verification, recovery, onboarding, consent, matching prefe
 
 ## Outstanding production gates
 Production driver and pooling, secure cookie/session design, TLS and reverse proxy, distributed abuse controls, verified identity/age providers and email delivery, real activation and consent review, staff MFA and separate staff identity, provider billing and reconciliation, retention/deletion and encrypted backup, independent security/privacy/accessibility testing, legal review, monitoring/incident handling and a controlled pilot. Browser/device manual testing still required. Native application integration remains Stage 9. Do not merge or deploy solely because CI passes.
+
+For convenient local synthetic activation, after email verification use a separate migration-owner shell (never the web process):
+
+```bash
+PGUSER=virgins_migrator PGPASSWORD="$VIRGINS_MIGRATION_PASSWORD" bash scripts/activate-preview-account.sh demo@example.invalid
+```
+This script requires the same explicit synthetic preview opt-in and local disposable database. It creates a test-only adult assertion; it must never be used for real users. The web integration test exercises actual HTTP and PostgreSQL endpoints and security headers, not a real browser rendering engine. Manual browser/device QA remains required.
