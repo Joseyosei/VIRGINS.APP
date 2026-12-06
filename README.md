@@ -48,3 +48,6 @@ See [VIRGINS MOBILE](docs/MOBILE.md) for Android emulator and iOS simulator setu
 
 ## Stage 10 local testing
 See [VIRGINS TEST](docs/TEST.md). From WSL/Linux with Docker, Node 22 and PostgreSQL client installed, run `bash scripts/preview-local.sh start` for the synthetic-only web preview.
+
+## Stage 11 private staging foundation
+See [VIRGINS CLOUD](docs/CLOUD.md) for opt-in private HTTPS gateway, encrypted backup and provisioning/verification runbook. No hosted resources provisioned.

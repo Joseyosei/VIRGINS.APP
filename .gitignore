@@ -15,3 +15,5 @@ mobile/android/**/build/
 mobile/android/local.properties
 mobile/ios/**/xcuserdata/
 mobile/ios/**/DerivedData/
+
+*.dump.age

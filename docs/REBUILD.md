@@ -48,3 +48,6 @@ See [mobile development previews](MOBILE.md). Native debug clients only; physica
 
 ## Stage 10 testing phase
 See [local and device QA](TEST.md). Physical-device and production readiness acceptance remain pending; no launch approval.
+
+## Stage 11 cloud foundation
+See [private staging](CLOUD.md). No external hosting, VPN or production services provisioned. Actual network and restore validation pending.
