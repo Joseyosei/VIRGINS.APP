@@ -8,3 +8,10 @@ coverage/
 .DS_Store
 
 .secrets/
+
+# Native build output and local settings
+mobile/android/.gradle/
+mobile/android/**/build/
+mobile/android/local.properties
+mobile/ios/**/xcuserdata/
+mobile/ios/**/DerivedData/

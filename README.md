@@ -42,3 +42,6 @@ See [VIRGINS PLUS](docs/PLUS.md). Synthetic payments only; no real funds or card
 
 ## Stage 8 integrated web preview
 See [VIRGINS WEB](docs/WEB.md) for local synthetic-only UI setup. Public signup and production payments remain closed.
+
+## Stage 9 native mobile previews
+See [VIRGINS MOBILE](docs/MOBILE.md) for Android emulator and iOS simulator setup, capture limitations and test distribution gates.

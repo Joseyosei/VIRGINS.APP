@@ -42,3 +42,6 @@ See [billing preview](PLUS.md). Real payment provider and live subscriptions rem
 
 ## Stage 8 implementation
 See [web preview](WEB.md). Integrated synthetic development environment; production readiness and real pilot not approved.
+
+## Stage 9 implementation
+See [mobile development previews](MOBILE.md). Native debug clients only; physical iPhone distribution, shared staging, production services and store release remain pending.
