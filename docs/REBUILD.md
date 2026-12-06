@@ -51,3 +51,6 @@ See [local and device QA](TEST.md). Physical-device and production readiness acc
 
 ## Stage 11 cloud foundation
 See [private staging](CLOUD.md). No external hosting, VPN or production services provisioned. Actual network and restore validation pending.
+
+## Stage 12 provider foundation
+See [sandbox provider integration](LIVE-SERVICES.md). Real providers, signed reconciliation, monitoring and production secret management remain pending.

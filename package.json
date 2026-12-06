@@ -13,6 +13,7 @@
     "test": "node --test",
     "check": "npm run build && npm test && npm audit --audit-level=high",
     "preview:web": "node server/web/preview.mjs",
-    "preview:gateway": "node server/cloud/gateway.mjs"
+    "preview:gateway": "node server/cloud/gateway.mjs",
+    "check:providers": "node --test tests/providers.test.mjs"
   }
 }

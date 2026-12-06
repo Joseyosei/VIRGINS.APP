@@ -51,3 +51,6 @@ See [VIRGINS TEST](docs/TEST.md). From WSL/Linux with Docker, Node 22 and Postgr
 
 ## Stage 11 private staging foundation
 See [VIRGINS CLOUD](docs/CLOUD.md) for opt-in private HTTPS gateway, encrypted backup and provisioning/verification runbook. No hosted resources provisioned.
+
+## Stage 12 sandbox provider foundation
+See [VIRGINS LIVE SERVICES](docs/LIVE-SERVICES.md). Standalone test-mode adapters and mocked contract tests only; live providers disabled.
