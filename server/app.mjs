@@ -21,12 +21,17 @@ function send(req, res, status, body, type = 'application/json; charset=utf-8', 
   res.writeHead(status, { ...headers, 'Content-Type': type, 'Content-Length': bytes.length, ...extra });
   res.end(req.method === 'HEAD' ? undefined : bytes);
 }
-export function createApp({ assetRoot = root } = {}) {
+export function createApp({ assetRoot = root, identity = null } = {}) {
+  if (identity && process.env.NODE_ENV === 'production') throw Error('Identity preview cannot be enabled in production');
   const server = createServer({ maxHeaderSize: 8192, requestTimeout: 10000, headersTimeout: 5000 }, async (req, res) => {
     try {
       const path = req.url?.split('?')[0];
       if (!path || !path.startsWith('/') || path.startsWith('//')) {
         return send(req, res, 400, { error: 'Invalid request' });
+      }
+      if (identity && path.startsWith('/api/v1/id/')) {
+        const result = await identity(req,path);
+        return send(req,res,result.status,result.body);
       }
       if (!['GET','HEAD'].includes(req.method)) {
         return send(req, res, 405, { error: 'Method not allowed' }, undefined, { Allow: 'GET, HEAD' });
@@ -35,7 +40,7 @@ export function createApp({ assetRoot = root } = {}) {
       if (path === '/health/ready') return send(req, res, 200, { status: 'ready', scope: 'public-preview', memberServicesReady: false });
       if (path === '/api/v1/status') return send(req, res, 200, {
         product: 'VIRGINS', release: '0.1.0', environment: 'preview',
-        membership: 'closed', matching: 'unavailable', messaging: 'unavailable',
+        membership: 'closed', identityPreview: identity ? 'synthetic-only' : 'disabled', matching: 'unavailable', messaging: 'unavailable',
         payments: 'unavailable', collectsMemberData: false
       });
       if (Object.hasOwn(assets, path)) {

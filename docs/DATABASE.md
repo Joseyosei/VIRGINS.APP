@@ -17,12 +17,13 @@ export PGHOST=127.0.0.1 PGPORT=5433 PGDATABASE=virgins_dev PGSSLMODE=disable
 export PGUSER=virgins_admin PGPASSWORD="$(cat .secrets/postgres_admin_password)"
 export VIRGINS_MIGRATION_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_PROBE_PASSWORD="$(openssl rand -hex 32)"
+export VIRGINS_IDENTITY_PASSWORD="$(openssl rand -hex 32)"
 bash scripts/db-bootstrap.sh
 export PGUSER=virgins_migrator PGPASSWORD="$VIRGINS_MIGRATION_PASSWORD"
 bash scripts/db-migrate.sh
 export PGUSER=virgins_probe PGPASSWORD="$VIRGINS_PROBE_PASSWORD"
 psql -X -c 'SELECT status FROM ops.health'
-unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD
+unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD VIRGINS_IDENTITY_PASSWORD
 ```
 
 Save role credentials in your local secret manager if needed; bootstrap rotates them when rerun. Do not overwrite the administrator password file after volume initialization; the database does not automatically rotate that password. Docker volume persists data; never use destructive volume deletion on real data.
@@ -37,4 +38,6 @@ Run reviewed migrations as virgins_migrator using scripts/db-migrate.sh. Each ba
 - Monitor connections, capacity, replication lag, backup failures and anomalous access; do not log SQL parameters containing personal data. Enable appropriate alerting and secure audit retention.
 - DPIA and legal review before real member data; define legal basis and special-category condition, purpose-specific consent, retention, access requests and deletion. Database architecture alone is not compliance.
 - Pin and scan database image and OS packages, review updates and run independent security review. npm audit only covers npm, not PostgreSQL or the operating system.
-- Production deployment remains blocked: no provider account, database instance, network, TLS certificate, backup or monitoring has been provisioned. Stage 3 identity and authorization are not implemented. 
+- Production deployment remains blocked: no provider account, database instance, network, TLS certificate, backup or monitoring has been provisioned. Stage 3 isolated identity preview is implemented; production identity and authorization remain unapproved. 
+
+See [identity preview](IDENTITY.md) for migration 002 and the restricted identity service role.

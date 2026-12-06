@@ -24,3 +24,6 @@ Start with a dependency-free Node 22 modular web/API foundation and static previ
 
 ## Stage 2 implementation
 See [PostgreSQL core](DATABASE.md) for migration tooling, restricted roles, local Compose and database integration checks. Production resources and identity/service authorization remain pending.
+
+## Stage 3 implementation
+See [VIRGINS ID](IDENTITY.md) for the isolated account lifecycle and remaining production gates.

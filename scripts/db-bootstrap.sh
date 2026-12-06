@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 : "${PGUSER:?set bootstrap admin user}"
 : "${VIRGINS_MIGRATION_PASSWORD:?set migration role password}"
 : "${VIRGINS_PROBE_PASSWORD:?set probe role password}"
+: "${VIRGINS_IDENTITY_PASSWORD:?set identity role password}"
 [[ "$PGDATABASE" == virgins || "$PGDATABASE" == virgins_* ]] || { echo "Use a dedicated virgins database" >&2; exit 1; }
 [[ ${#VIRGINS_MIGRATION_PASSWORD} -ge 32 && ${#VIRGINS_PROBE_PASSWORD} -ge 32 && "$VIRGINS_MIGRATION_PASSWORD" != "$VIRGINS_PROBE_PASSWORD" ]] || { echo "Use distinct role passwords of at least 32 characters" >&2; exit 1; }
+[[ ${#VIRGINS_IDENTITY_PASSWORD} -ge 32 && "$VIRGINS_IDENTITY_PASSWORD" != "$VIRGINS_MIGRATION_PASSWORD" && "$VIRGINS_IDENTITY_PASSWORD" != "$VIRGINS_PROBE_PASSWORD" ]] || { echo "Use a distinct identity role password of at least 32 characters" >&2; exit 1; }
 psql -X -v ON_ERROR_STOP=1 -f database/bootstrap.sql

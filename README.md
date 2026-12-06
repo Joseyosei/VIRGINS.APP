@@ -24,3 +24,6 @@ Open http://127.0.0.1:3000. The server binds to loopback only. No credentials or
 No signup, login, real profiles, persistence, identity verification, real matching, messaging, moderation, subscriptions, or native clients. Stage 2 includes SQL migrations and local database infrastructure; no production database is provisioned. Current readiness endpoint covers the preview only.
 
 See [rebuild plan](docs/REBUILD.md) and [security](SECURITY.md). The repository remains public. Old commits may contain exposed credentials; rotate and review history independently. No old production accounts or database records were changed.
+
+## Stage 3 identity preview
+See [VIRGINS ID](docs/IDENTITY.md) for the synthetic-only account lifecycle, consent and onboarding integration. Public signup remains closed.

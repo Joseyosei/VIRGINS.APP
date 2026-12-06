@@ -1,7 +1,7 @@
 import { mkdir, copyFile, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-const files = ['server/app.mjs','server/index.mjs','domain/matching.mjs','scripts/build.mjs'];
+const files = ['server/app.mjs','server/index.mjs','domain/matching.mjs','scripts/build.mjs','server/identity/crypto.mjs','server/identity/pg.mjs','server/identity/service.mjs','server/identity/http.mjs'];
 for (const file of files) {
   const result = spawnSync(process.execPath,['--check',file],{stdio:'inherit'});
   if (result.status !== 0) throw new Error('Syntax check failed: '+file);

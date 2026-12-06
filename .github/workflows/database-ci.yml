@@ -30,8 +30,12 @@ jobs:
       # Synthetic, ephemeral CI credentials only. No production secrets or real member data.
       VIRGINS_MIGRATION_PASSWORD: synthetic-ci-migration-role-password-not-production
       VIRGINS_PROBE_PASSWORD: synthetic-ci-probe-role-password-not-production
+      VIRGINS_IDENTITY_PASSWORD: synthetic-ci-identity-role-password-not-production
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
       - name: Bootstrap restricted roles
@@ -44,3 +48,7 @@ jobs:
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: bash scripts/db-test.sh
+      - name: Identity HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/identity.integration.mjs

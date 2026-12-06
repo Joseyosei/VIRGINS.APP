@@ -1,0 +1,29 @@
+import { spawn } from 'node:child_process';
+// Local development / CI only. Fixed command, base64-encoded JSON sent via stdin,
+// never arguments or logs. No production subprocess-based database driver.
+export function createPgIdentity(env=process.env){
+ if(!['virgins_dev','virgins_test'].includes(env.PGDATABASE)||env.PGUSER!=='virgins_identity'||
+ !['127.0.0.1','localhost','::1'].includes(env.PGHOST)||!env.PGPASSWORD||
+ env.NODE_ENV==='production')throw Error('Isolated identity database configuration required');
+ let active=0;
+ const pgEnv={PATH:env.PATH||process.env.PATH,PGHOST:env.PGHOST,PGPORT:env.PGPORT||'5432',
+ PGDATABASE:env.PGDATABASE,PGUSER:env.PGUSER,PGPASSWORD:env.PGPASSWORD,PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'3'};
+ return async(op,p={})=>{
+  if(!/^[a-z_]+$/.test(op)||active>=4)throw Error('Identity database busy or invalid operation');
+  const payload=Buffer.from(JSON.stringify(p)).toString('base64');
+  if(payload.length>20000)throw Error('Payload too large');
+  active++;
+  try{return await new Promise((resolve,reject)=>{
+   const child=spawn('psql',['-X','-qAt','-v','ON_ERROR_STOP=1'],{env:pgEnv,stdio:['pipe','pipe','pipe']});
+   let output='',done=false;
+   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(value);};
+   const timer=setTimeout(()=>{child.kill();finish(Error('Identity database timeout'));},8000);
+   child.on('error',()=>finish(Error('Identity database unavailable')));
+   child.stdin.on('error',()=>finish(Error('Identity database input failed')));
+   child.stderr.resume();
+   child.stdout.on('data',chunk=>{output+=chunk;if(output.length>32000){child.kill();finish(Error('Identity database response too large'));}});
+   child.on('close',code=>{if(code!==0)return finish(Error('Identity database rejected request'));try{finish(null,JSON.parse(output));}catch{finish(Error('Invalid identity database response'));}});
+   child.stdin.end("SELECT identity_api.command('"+op+"',convert_from(decode('"+payload+"','base64'),'UTF8')::jsonb);\n");
+  });}finally{active--;}
+ };
+}
