@@ -24,3 +24,6 @@ Obtain specialist UK legal advice; no compliance certification or real member pr
 
 ## Decision
 Keep PR #4 open. Continue synthetic testing only. No production deployment, public signup or live payment. Stage 14 may prepare release infrastructure/checklist, not authorize a launch. All blockers must have documented evidence, responsible owner and independent sign-off where applicable.
+
+## Stage 14 follow-up
+Initial 007 migration failed in both PostgreSQL workflows at 61fa98c due to a malformed regex insertion and duplicated SQL. Corrected the unapplied migration from immutable 002 source; earlier migrations are unchanged. Verify all new integration checks before accepting the fix.

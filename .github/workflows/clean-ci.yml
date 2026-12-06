@@ -23,3 +23,13 @@ jobs:
         run: npm test
       - name: Dependency audit
         run: npm audit --audit-level=high
+      - name: Verify public launch remains blocked
+        run: node scripts/release-gate.mjs --assert-blocked
+      - name: Package static landing preview
+        run: npm run release:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virgins-public-landing-preview
+          path: release-output/public-preview/
+          if-no-files-found: error
+          retention-days: 14

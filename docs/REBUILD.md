@@ -57,3 +57,6 @@ See [sandbox provider integration](LIVE-SERVICES.md). Real providers, signed rec
 
 ## Stage 13 audit
 See [audit findings and launch blockers](AUDIT.md). Public release is NO-GO pending evidence and review.
+
+## Stage 14 release preparation
+See [launch controls](LAUNCH.md) and release/readiness.json. Public launch remains NO-GO. No merge, deployment, signing or real member enrollment.

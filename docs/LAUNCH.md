@@ -1,0 +1,20 @@
+# Stage 14 — VIRGINS LAUNCH: controlled release preparation
+Decision: NO-GO for real membership, live payments, app-store submission or public application deployment. Stage 14 prepares evidence and test distribution only. Prior CI success is not a substitute for readiness. The public static landing preview package is not the dating application.
+ 
+## Release candidate artifacts
+- Clean Foundation CI produces virgins-public-landing-preview containing only index.html, styles.css, mark.svg and a SHA-256 manifest bound to the checked-out commit. No integrated app, test account data, keys, backend or database included. This is a static landing page, not an automatically deployed website.
+- Mobile Preview CI already produces virgins-android-debug (debug APK, use adb reverse for local testing) and virgins-ios-simulator (unsigned simulator app, macOS only). Not production builds or store submissions. Use artifacts from a successful workflow for the same commit; verify commit and workflow logs. GitHub artifacts expire.
+- Integrated web testing: use TEST.md and local synthetic backend. Cross-device browser testing: provision approved private staging according to CLOUD.md and confirm access restrictions. No physical iPhone IPA/TestFlight, real provider integration or cloud URL exists.
+ 
+## Release gate
+release/readiness.json records seven open blocker groups and suggested accountable roles; assign actual owners and evidence before approving production. npm run release:gate exits nonzero intentionally. CI uses --assert-blocked to verify current no-go policy. No deploy/publish workflow, secrets, cloud resources or release approval are created. The gate is intentionally hard-coded to deny production in this preview; it is not a substitute for protected environments or external review and must not be bypassed. A later production implementation needs a separate reviewed release policy, protected main, required CI, environment reviewers, secret scanning, signed builds, SBOM and dependency verification, and explicit authorized deployment.
+ 
+## Test distribution and acceptance
+1. Verify latest push and PR web, PostgreSQL/Chromium and mobile builds all pass; inspect actual job outputs.
+2. Run synthetic end-to-end account, match, messaging, moderation, billing and privacy tests on Windows and Android emulator; capture evidence without personal data. Use native iOS simulator on macOS. Physical iPhone web testing requires private HTTPS staging; native device distribution requires signing and a reviewed HTTPS backend.
+3. Close every blocker with evidence, including independent security and UK legal review, adult assurance, moderation operations, data protection and retention, provider reconciliation, monitored staging and backup restoration. Test performance, accessibility and device privacy limitations. See AUDIT.md.
+4. Only after approval, review and merge the PR under branch protection. Release to a private controlled test cohort first; do not allow real user data until relevant safeguards and approvals are implemented.
+5. Future production release: select approved hosting region, provision isolated database and secrets, configure monitored TLS, backup/PITR and rollback runbook; complete provider and app store approvals, signed iOS/Android releases, privacy disclosures and store review. No automatic publication or live billing.
+ 
+## Rollback and incident readiness
+For the current synthetic preview stop gateway/Serve and backend, revoke test sessions and credentials if exposed, retain encrypted backup, and restore only into a fresh isolated database. Never reverse an applied migration by editing its checksum; use a reviewed forward migration or restore with a documented data-loss assessment. Production rollback requires a tested deployment strategy, compatible schema changes and measured restore objectives. For a safety incident halt enrollment and affected features, preserve minimal access-controlled evidence and follow approved response and reporting procedures. No operational staff or production recovery drill is provisioned.

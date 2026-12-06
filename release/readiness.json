@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "release": "0.1.0-preview",
+  "publicLaunchApproved": false,
+  "scope": "synthetic-only",
+  "blockers": [
+    {
+      "id": "identity-age",
+      "owner": "Engineering / safeguarding",
+      "status": "open",
+      "evidenceRequired": "Real email and adult assurance integration; verified production account lifecycle and access tests"
+    },
+    {
+      "id": "cloud",
+      "owner": "Infrastructure",
+      "status": "open",
+      "evidenceRequired": "Provisioned private staging; TLS and access validation; backup restoration, monitoring and load tests"
+    },
+    {
+      "id": "billing",
+      "owner": "Engineering / finance",
+      "status": "open",
+      "evidenceRequired": "Provider approval, sandbox reconciliation, renewal, cancellation, refund, tax and billing controls"
+    },
+    {
+      "id": "moderation",
+      "owner": "Trust and safety",
+      "status": "open",
+      "evidenceRequired": "Operational reporting, evidence handling, appeals, moderation staffing and incident procedures"
+    },
+    {
+      "id": "privacy",
+      "owner": "Privacy / legal",
+      "status": "open",
+      "evidenceRequired": "DPIA, lawful bases, retention, rights, supplier review, Online Safety Act assessment, independent legal advice"
+    },
+    {
+      "id": "mobile",
+      "owner": "Mobile engineering",
+      "status": "open",
+      "evidenceRequired": "Physical device tests, signed builds, store review, accessibility, capture behavior, secure staging API"
+    },
+    {
+      "id": "security",
+      "owner": "Independent reviewer",
+      "status": "open",
+      "evidenceRequired": "Penetration test, secret history review, dependency verification, remediation and documented approval"
+    }
+  ]
+}

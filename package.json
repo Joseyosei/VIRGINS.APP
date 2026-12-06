@@ -14,6 +14,8 @@
     "check": "npm run build && npm test && npm audit --audit-level=high",
     "preview:web": "node server/web/preview.mjs",
     "preview:gateway": "node server/cloud/gateway.mjs",
-    "check:providers": "node --test tests/providers.test.mjs"
+    "check:providers": "node --test tests/providers.test.mjs",
+    "release:preview": "node scripts/package-preview.mjs",
+    "release:gate": "node scripts/release-gate.mjs"
   }
 }

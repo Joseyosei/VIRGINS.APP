@@ -57,3 +57,6 @@ See [VIRGINS LIVE SERVICES](docs/LIVE-SERVICES.md). Standalone test-mode adapter
 
 ## Stage 13 internal audit
 See [VIRGINS AUDIT](docs/AUDIT.md). Production launch remains blocked; CI success does not certify security or compliance.
+
+## Stage 14 release preparation
+See [VIRGINS LAUNCH](docs/LAUNCH.md). Public launch is blocked; CI can package only the static landing preview and existing mobile debug/simulator artifacts.

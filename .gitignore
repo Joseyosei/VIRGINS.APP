@@ -17,3 +17,5 @@ mobile/ios/**/xcuserdata/
 mobile/ios/**/DerivedData/
 
 *.dump.age
+
+release-output/
