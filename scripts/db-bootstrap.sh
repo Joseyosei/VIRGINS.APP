@@ -14,4 +14,9 @@ cd "$(dirname "$0")/.."
 [[ ${#VIRGINS_MATCH_PASSWORD} -ge 32 && "$VIRGINS_MATCH_PASSWORD" != "$VIRGINS_IDENTITY_PASSWORD" && "$VIRGINS_MATCH_PASSWORD" != "$VIRGINS_MIGRATION_PASSWORD" && "$VIRGINS_MATCH_PASSWORD" != "$VIRGINS_PROBE_PASSWORD" ]] || { echo "Use a distinct matching role password of at least 32 characters" >&2; exit 1; }
 : "${VIRGINS_CONNECT_PASSWORD:?set messaging role password}"
 [[ ${#VIRGINS_CONNECT_PASSWORD} -ge 32 && "$VIRGINS_CONNECT_PASSWORD" != "$VIRGINS_MATCH_PASSWORD" && "$VIRGINS_CONNECT_PASSWORD" != "$VIRGINS_IDENTITY_PASSWORD" && "$VIRGINS_CONNECT_PASSWORD" != "$VIRGINS_MIGRATION_PASSWORD" && "$VIRGINS_CONNECT_PASSWORD" != "$VIRGINS_PROBE_PASSWORD" ]] || { echo "Use a distinct messaging role password of at least 32 characters" >&2; exit 1; }
+: "${VIRGINS_SECURE_PASSWORD:?set moderation role password}"
+[[ ${#VIRGINS_SECURE_PASSWORD} -ge 32 ]] || { echo "Use at least 32 characters" >&2; exit 1; }
+for previous in "$VIRGINS_CONNECT_PASSWORD" "$VIRGINS_MATCH_PASSWORD" "$VIRGINS_IDENTITY_PASSWORD" "$VIRGINS_MIGRATION_PASSWORD" "$VIRGINS_PROBE_PASSWORD"; do
+ [[ "$VIRGINS_SECURE_PASSWORD" != "$previous" ]] || { echo "Use distinct passwords" >&2; exit 1; }
+done
 psql -X -v ON_ERROR_STOP=1 -f database/bootstrap.sql

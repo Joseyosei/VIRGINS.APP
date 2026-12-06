@@ -33,3 +33,6 @@ See [VIRGINS MATCH](docs/MATCHING.md) for synthetic-only discovery, reciprocal l
 
 ## Stage 5 messaging preview
 See [VIRGINS CONNECT](docs/CONNECT.md) for synthetic-only private text messaging and unread state.
+
+## Stage 6 security preview
+See [VIRGINS SECURE](docs/SECURE.md). Open /privacy-preview locally to inspect the synthetic web privacy shield; it is not an OS screenshot blocker.

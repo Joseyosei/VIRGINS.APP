@@ -33,3 +33,6 @@ See [matching preview](MATCHING.md). No public membership or production release.
 
 ## Stage 5 implementation
 See [messaging preview](CONNECT.md). Public membership remains closed.
+
+## Stage 6 implementation
+See [security preview](SECURE.md). Native capture controls are reference code pending client integration; public membership remains closed.

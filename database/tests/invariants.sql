@@ -60,7 +60,7 @@ BEGIN
  OR has_table_privilege('virgins_probe','dating.messages','SELECT') OR has_table_privilege('virgins_probe','ops.reports','SELECT') THEN
   RAISE EXCEPTION 'Probe can read member data';
  END IF;
- IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('identity','private','dating','ops') AND c.relkind='r' AND c.relrowsecurity) <> 15 THEN
+ IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('identity','private','dating','ops') AND c.relkind='r' AND c.relrowsecurity) <> 16 THEN
   RAISE EXCEPTION 'RLS missing';
  END IF;
  RAISE NOTICE 'Database constraint, privacy and cleanup assertions passed';
