@@ -39,3 +39,6 @@ See [VIRGINS SECURE](docs/SECURE.md). Open /privacy-preview locally to inspect t
 
 ## Stage 7 billing preview
 See [VIRGINS PLUS](docs/PLUS.md). Synthetic payments only; no real funds or card collection.
+
+## Stage 8 integrated web preview
+See [VIRGINS WEB](docs/WEB.md) for local synthetic-only UI setup. Public signup and production payments remain closed.

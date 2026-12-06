@@ -15,7 +15,9 @@ export function identityHandler(service, routes=actions){
   const action=routes.get(req.method+' '+path);
   if(!action)return {status:404,body:{error:'Not found'}};
   // No cross-origin browser requests; no cookies, no browser persistence, no CORS.
-  if(req.headers.origin||req.headers['sec-fetch-site']==='cross-site')return {status:403,body:{error:'Origin not permitted'}};
+  const origin=req.headers.origin;
+  const allowed=req.socket.localAddress==='127.0.0.1' && origin==='http://127.0.0.1:'+req.socket.localPort;
+  if((origin&&!allowed)||['cross-site','same-site'].includes(req.headers['sec-fetch-site']))return {status:403,body:{error:'Origin not permitted'}};
   const now=Date.now(),key=req.socket.remoteAddress||'unknown';
   for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);
   if(!buckets.has(key)&&buckets.size>=128)return {status:429,body:{error:'Try again later'}};

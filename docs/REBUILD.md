@@ -39,3 +39,6 @@ See [security preview](SECURE.md). Native capture controls are reference code pe
 
 ## Stage 7 implementation
 See [billing preview](PLUS.md). Real payment provider and live subscriptions remain disabled.
+
+## Stage 8 implementation
+See [web preview](WEB.md). Integrated synthetic development environment; production readiness and real pilot not approved.

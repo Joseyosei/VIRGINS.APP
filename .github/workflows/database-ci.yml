@@ -72,3 +72,7 @@ jobs:
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: node --test database/tests/plus.integration.mjs
+      - name: Integrated web preview HTTP and PostgreSQL
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/web.integration.mjs

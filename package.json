@@ -11,6 +11,7 @@
     "start": "node server/index.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test",
-    "check": "npm run build && npm test && npm audit --audit-level=high"
+    "check": "npm run build && npm test && npm audit --audit-level=high",
+    "preview:web": "node server/web/preview.mjs"
   }
 }

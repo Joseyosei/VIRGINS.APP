@@ -24,13 +24,21 @@ function send(req, res, status, body, type = 'application/json; charset=utf-8', 
   res.writeHead(status, { ...headers, 'Content-Type': type, 'Content-Length': bytes.length, ...extra });
   res.end(req.method === 'HEAD' ? undefined : bytes);
 }
-export function createApp({ assetRoot = root, identity = null, matching = null, connect = null, secure = null, plus = null } = {}) {
-  if ((identity || matching || connect || secure || plus) && process.env.NODE_ENV === 'production') throw Error('Identity preview cannot be enabled in production');
+export function createApp({ assetRoot = root, identity = null, matching = null, connect = null, secure = null, plus = null, web = false } = {}) {
+  if ((identity || matching || connect || secure || plus || web) && process.env.NODE_ENV === 'production') throw Error('Identity preview cannot be enabled in production');
   const server = createServer({ maxHeaderSize: 8192, requestTimeout: 10000, headersTimeout: 5000 }, async (req, res) => {
     try {
       const path = req.url?.split('?')[0];
       if (!path || !path.startsWith('/') || path.startsWith('//')) {
         return send(req, res, 400, { error: 'Invalid request' });
+      }
+      if (web && req.headers.host !== '127.0.0.1:'+req.socket.localPort) return send(req,res,403,{error:'Preview requires loopback host'});
+      if (web && ['/app','/app.css','/app.js'].includes(path)) {
+        if (!['GET','HEAD'].includes(req.method)) return send(req,res,405,{error:'Method not allowed'});
+        const webAssets={'/app':['app.html','text/html; charset=utf-8'],'/app.css':['app.css','text/css; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8']};
+        const [file,type]=webAssets[path];
+        const data=await readFile(fileURLToPath(new URL(file,assetRoot)));
+        return send(req,res,200,data,type,{'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"});
       }
       if (identity && path.startsWith('/api/v1/id/')) {
         const result = await identity(req,path);
@@ -60,7 +68,7 @@ export function createApp({ assetRoot = root, identity = null, matching = null, 
       if (path === '/api/v1/status') return send(req, res, 200, {
         product: 'VIRGINS', release: '0.1.0', environment: 'preview',
         membership: 'closed', identityPreview: identity ? 'synthetic-only' : 'disabled', matching: matching ? 'synthetic-only' : 'unavailable', messaging: connect ? 'synthetic-only' : 'unavailable',
-        payments: plus ? 'synthetic-only' : 'unavailable', collectsMemberData: false
+        webPreview: web, payments: plus ? 'synthetic-only' : 'unavailable', collectsMemberData: false
       });
       if (Object.hasOwn(assets, path)) {
         const [file, type] = assets[path];
