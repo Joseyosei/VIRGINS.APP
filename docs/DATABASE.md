@@ -18,12 +18,13 @@ export PGUSER=virgins_admin PGPASSWORD="$(cat .secrets/postgres_admin_password)"
 export VIRGINS_MIGRATION_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_PROBE_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_IDENTITY_PASSWORD="$(openssl rand -hex 32)"
+export VIRGINS_MATCH_PASSWORD="$(openssl rand -hex 32)"
 bash scripts/db-bootstrap.sh
 export PGUSER=virgins_migrator PGPASSWORD="$VIRGINS_MIGRATION_PASSWORD"
 bash scripts/db-migrate.sh
 export PGUSER=virgins_probe PGPASSWORD="$VIRGINS_PROBE_PASSWORD"
 psql -X -c 'SELECT status FROM ops.health'
-unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD VIRGINS_IDENTITY_PASSWORD
+unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD VIRGINS_IDENTITY_PASSWORD VIRGINS_MATCH_PASSWORD
 ```
 
 Save role credentials in your local secret manager if needed; bootstrap rotates them when rerun. Do not overwrite the administrator password file after volume initialization; the database does not automatically rotate that password. Docker volume persists data; never use destructive volume deletion on real data.
@@ -41,3 +42,5 @@ Run reviewed migrations as virgins_migrator using scripts/db-migrate.sh. Each ba
 - Production deployment remains blocked: no provider account, database instance, network, TLS certificate, backup or monitoring has been provisioned. Stage 3 isolated identity preview is implemented; production identity and authorization remain unapproved. 
 
 See [identity preview](IDENTITY.md) for migration 002 and the restricted identity service role.
+
+Stage 4 adds migration 003 and a separate matching service role. See [matching preview](MATCHING.md).

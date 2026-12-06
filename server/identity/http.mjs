@@ -8,11 +8,11 @@ const actions=new Map([
  ['POST /api/v1/id/discovery-consent','discovery_consent'],['POST /api/v1/id/withdraw','withdraw'],
  ['POST /api/v1/id/delete','delete_account']
 ]);
-export function identityHandler(service){
+export function identityHandler(service, routes=actions){
  if(!service||typeof service.execute!=='function')throw Error('Identity service required');
  const buckets=new Map();let inFlight=0;
  return async(req,path)=>{
-  const action=actions.get(req.method+' '+path);
+  const action=routes.get(req.method+' '+path);
   if(!action)return {status:404,body:{error:'Not found'}};
   // No cross-origin browser requests; no cookies, no browser persistence, no CORS.
   if(req.headers.origin||req.headers['sec-fetch-site']==='cross-site')return {status:403,body:{error:'Origin not permitted'}};

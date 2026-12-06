@@ -31,6 +31,7 @@ jobs:
       VIRGINS_MIGRATION_PASSWORD: synthetic-ci-migration-role-password-not-production
       VIRGINS_PROBE_PASSWORD: synthetic-ci-probe-role-password-not-production
       VIRGINS_IDENTITY_PASSWORD: synthetic-ci-identity-role-password-not-production
+      VIRGINS_MATCH_PASSWORD: synthetic-ci-matching-role-password-not-production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,3 +53,7 @@ jobs:
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: node --test database/tests/identity.integration.mjs
+      - name: Matching HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/matching.integration.mjs

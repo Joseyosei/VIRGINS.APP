@@ -27,3 +27,6 @@ See [rebuild plan](docs/REBUILD.md) and [security](SECURITY.md). The repository 
 
 ## Stage 3 identity preview
 See [VIRGINS ID](docs/IDENTITY.md) for the synthetic-only account lifecycle, consent and onboarding integration. Public signup remains closed.
+
+## Stage 4 matching preview
+See [VIRGINS MATCH](docs/MATCHING.md) for synthetic-only discovery, reciprocal likes, matching and blocking.

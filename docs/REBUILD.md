@@ -27,3 +27,6 @@ See [PostgreSQL core](DATABASE.md) for migration tooling, restricted roles, loca
 
 ## Stage 3 implementation
 See [VIRGINS ID](IDENTITY.md) for the isolated account lifecycle and remaining production gates.
+
+## Stage 4 implementation
+See [matching preview](MATCHING.md). No public membership or production release.

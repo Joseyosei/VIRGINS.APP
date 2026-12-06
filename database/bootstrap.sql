@@ -4,6 +4,7 @@
 \getenv migration_password VIRGINS_MIGRATION_PASSWORD
 \getenv probe_password VIRGINS_PROBE_PASSWORD
 \getenv identity_password VIRGINS_IDENTITY_PASSWORD
+\getenv match_password VIRGINS_MATCH_PASSWORD
 BEGIN;
 SELECT 'CREATE ROLE virgins_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS'
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'virgins_migrator') \gexec
@@ -14,15 +15,23 @@ ALTER ROLE virgins_probe NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICA
 SELECT 'CREATE ROLE virgins_identity LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS'
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'virgins_identity') \gexec
 ALTER ROLE virgins_identity NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
+SELECT 'CREATE ROLE virgins_match LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='virgins_match') \gexec
+ALTER ROLE virgins_match NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
 SET LOCAL password_encryption = 'scram-sha-256';
 ALTER ROLE virgins_migrator PASSWORD :'migration_password';
 ALTER ROLE virgins_probe PASSWORD :'probe_password';
 ALTER ROLE virgins_identity PASSWORD :'identity_password';
+ALTER ROLE virgins_match PASSWORD :'match_password';
 SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', current_database()) \gexec
 SELECT format('GRANT CONNECT, CREATE ON DATABASE %I TO virgins_migrator', current_database()) \gexec
 SELECT format('GRANT CONNECT ON DATABASE %I TO virgins_probe', current_database()) \gexec
 SELECT format('GRANT CONNECT ON DATABASE %I TO virgins_identity', current_database()) \gexec
+SELECT format('GRANT CONNECT ON DATABASE %I TO virgins_match', current_database()) \gexec
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
+ALTER ROLE virgins_match SET search_path = pg_catalog;
+ALTER ROLE virgins_match SET statement_timeout = '5s';
+ALTER ROLE virgins_match SET idle_in_transaction_session_timeout = '5s';
 ALTER ROLE virgins_identity SET search_path = pg_catalog;
 ALTER ROLE virgins_identity SET statement_timeout = '5s';
 ALTER ROLE virgins_identity SET idle_in_transaction_session_timeout = '5s';
