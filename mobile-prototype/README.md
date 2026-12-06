@@ -1,0 +1,5 @@
+# Archived React Native reference prototype
+
+This directory preserves the existing standalone demonstration source and original mobile dependency versions. It is not part of the Vite web/API build, is not a workspace, and is not approved for installation with real member data or deployment. The reference source contains simulated profiles and interactions. The root app.json remains an original Expo reference configuration, not a production configuration for this archive. Native Swift sources remain unchanged.
+
+The previous root dependency audit reported 89 vulnerabilities, including Expo and React Native transitive dependencies. Separating the dependency graphs does not remediate mobile vulnerabilities. Before Stage 9, rebuild or upgrade the mobile project using a supported SDK, validate permissions and storage, remove simulated data, generate and commit a mobile lockfile, run a full dependency audit including high and critical findings, and test on devices. No mobile release until all security gates pass.
