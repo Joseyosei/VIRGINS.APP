@@ -21,3 +21,6 @@ Start with a dependency-free Node 22 modular web/API foundation and static previ
 - Free discovery, mutual matching, messaging and safety tools; no simulated engagement.
 - No production release with failing high/critical audit, unresolved security review or untested operational controls.
 - Do not merge this branch until CI passes and owner reviews the replacement tree. Preserve existing branches and legacy PRs until owner chooses how to archive them.
+
+## Stage 2 implementation
+See [PostgreSQL core](DATABASE.md) for migration tooling, restricted roles, local Compose and database integration checks. Production resources and identity/service authorization remain pending.

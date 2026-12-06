@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${PGDATABASE:?set dedicated database name}"
+: "${PGHOST:?set PostgreSQL host}"
+: "${PGUSER:?set bootstrap admin user}"
+: "${VIRGINS_MIGRATION_PASSWORD:?set migration role password}"
+: "${VIRGINS_PROBE_PASSWORD:?set probe role password}"
+[[ "$PGDATABASE" == virgins || "$PGDATABASE" == virgins_* ]] || { echo "Use a dedicated virgins database" >&2; exit 1; }
+[[ ${#VIRGINS_MIGRATION_PASSWORD} -ge 32 && ${#VIRGINS_PROBE_PASSWORD} -ge 32 && "$VIRGINS_MIGRATION_PASSWORD" != "$VIRGINS_PROBE_PASSWORD" ]] || { echo "Use distinct role passwords of at least 32 characters" >&2; exit 1; }
+psql -X -v ON_ERROR_STOP=1 -f database/bootstrap.sql

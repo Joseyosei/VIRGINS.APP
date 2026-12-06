@@ -12,7 +12,7 @@ npm test
 npm audit --audit-level=high
 npm start
 ```
-Open http://127.0.0.1:3000. The server binds to loopback only. No credentials or database required. `npm run dev` enables watch mode. Static output is in dist/; the preview server serves the public/ source. Do not host for public use before review.
+Open http://127.0.0.1:3000. The server binds to loopback only. No credentials or database required for the public preview. For the isolated PostgreSQL development environment, see [database setup](docs/DATABASE.md). `npm run dev` enables watch mode. Static output is in dist/; the preview server serves the public/ source. Do not host for public use before review.
 
 ## What works
 - Responsive public preview and brand identity; no fake profiles or signup claims.
@@ -21,6 +21,6 @@ Open http://127.0.0.1:3000. The server binds to loopback only. No credentials or
 - Committed package lockfile, build, regression tests and mandatory audit in CI.
 
 ## What does not work yet
-No signup, login, real profiles, persistence, identity verification, real matching, messaging, moderation, subscriptions, or native clients. No production infrastructure or migrations. Current readiness endpoint covers the preview only.
+No signup, login, real profiles, persistence, identity verification, real matching, messaging, moderation, subscriptions, or native clients. Stage 2 includes SQL migrations and local database infrastructure; no production database is provisioned. Current readiness endpoint covers the preview only.
 
 See [rebuild plan](docs/REBUILD.md) and [security](SECURITY.md). The repository remains public. Old commits may contain exposed credentials; rotate and review history independently. No old production accounts or database records were changed.

@@ -1,0 +1,44 @@
+name: PostgreSQL Integration CI
+on:
+  push:
+    branches: [main, 'rebuild/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: virgins_test
+          POSTGRES_USER: virgins_admin
+          POSTGRES_PASSWORD: synthetic-ci-admin-not-a-production-password
+          POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U virgins_admin -d virgins_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: ${{ job.services.postgres.ports[5432] }}
+      PGDATABASE: virgins_test
+      PGSSLMODE: disable
+      # Synthetic, ephemeral CI credentials only. No production secrets or real member data.
+      VIRGINS_MIGRATION_PASSWORD: synthetic-ci-migration-role-password-not-production
+      VIRGINS_PROBE_PASSWORD: synthetic-ci-probe-role-password-not-production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+      - name: Bootstrap restricted roles
+        env:
+          PGUSER: virgins_admin
+          PGPASSWORD: synthetic-ci-admin-not-a-production-password
+        run: bash scripts/db-bootstrap.sh
+      - name: Migrations and integration tests
+        run: bash scripts/db-test.sh
