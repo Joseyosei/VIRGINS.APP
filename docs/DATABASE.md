@@ -21,12 +21,13 @@ export VIRGINS_IDENTITY_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_MATCH_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_CONNECT_PASSWORD="$(openssl rand -hex 32)"
 export VIRGINS_SECURE_PASSWORD="$(openssl rand -hex 32)"
+export VIRGINS_PLUS_PASSWORD="$(openssl rand -hex 32)"
 bash scripts/db-bootstrap.sh
 export PGUSER=virgins_migrator PGPASSWORD="$VIRGINS_MIGRATION_PASSWORD"
 bash scripts/db-migrate.sh
 export PGUSER=virgins_probe PGPASSWORD="$VIRGINS_PROBE_PASSWORD"
 psql -X -c 'SELECT status FROM ops.health'
-unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD VIRGINS_IDENTITY_PASSWORD VIRGINS_MATCH_PASSWORD VIRGINS_CONNECT_PASSWORD VIRGINS_SECURE_PASSWORD
+unset PGPASSWORD VIRGINS_MIGRATION_PASSWORD VIRGINS_PROBE_PASSWORD VIRGINS_IDENTITY_PASSWORD VIRGINS_MATCH_PASSWORD VIRGINS_CONNECT_PASSWORD VIRGINS_SECURE_PASSWORD VIRGINS_PLUS_PASSWORD
 ```
 
 Save role credentials in your local secret manager if needed; bootstrap rotates them when rerun. Do not overwrite the administrator password file after volume initialization; the database does not automatically rotate that password. Docker volume persists data; never use destructive volume deletion on real data.
@@ -50,3 +51,5 @@ Stage 4 adds migration 003 and a separate matching service role. See [matching p
 Stage 5 adds migration 004 and a separate messaging service role. See [CONNECT](CONNECT.md).
 
 Stage 6 adds migration 005 and a restricted moderation service. See [SECURE](SECURE.md).
+
+Stage 7 adds migration 006 and a restricted billing role. See [PLUS](PLUS.md).

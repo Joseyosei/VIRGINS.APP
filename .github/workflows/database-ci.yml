@@ -34,6 +34,7 @@ jobs:
       VIRGINS_MATCH_PASSWORD: synthetic-ci-matching-role-password-not-production
       VIRGINS_CONNECT_PASSWORD: synthetic-ci-connect-role-password-not-production
       VIRGINS_SECURE_PASSWORD: synthetic-ci-secure-role-password-not-production
+      VIRGINS_PLUS_PASSWORD: synthetic-ci-plus-role-password-not-production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,3 +68,7 @@ jobs:
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: node --test database/tests/secure.integration.mjs
+      - name: Billing HTTP and PostgreSQL integration
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: node --test database/tests/plus.integration.mjs

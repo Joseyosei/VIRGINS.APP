@@ -19,4 +19,9 @@ cd "$(dirname "$0")/.."
 for previous in "$VIRGINS_CONNECT_PASSWORD" "$VIRGINS_MATCH_PASSWORD" "$VIRGINS_IDENTITY_PASSWORD" "$VIRGINS_MIGRATION_PASSWORD" "$VIRGINS_PROBE_PASSWORD"; do
  [[ "$VIRGINS_SECURE_PASSWORD" != "$previous" ]] || { echo "Use distinct passwords" >&2; exit 1; }
 done
+: "${VIRGINS_PLUS_PASSWORD:?set billing role password}"
+[[ ${#VIRGINS_PLUS_PASSWORD} -ge 32 ]] || { echo "Use at least 32 characters" >&2; exit 1; }
+for previous in "$VIRGINS_SECURE_PASSWORD" "$VIRGINS_CONNECT_PASSWORD" "$VIRGINS_MATCH_PASSWORD" "$VIRGINS_IDENTITY_PASSWORD" "$VIRGINS_MIGRATION_PASSWORD" "$VIRGINS_PROBE_PASSWORD"; do
+ [[ "$VIRGINS_PLUS_PASSWORD" != "$previous" ]] || { echo "Use distinct passwords" >&2; exit 1; }
+done
 psql -X -v ON_ERROR_STOP=1 -f database/bootstrap.sql

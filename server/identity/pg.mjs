@@ -5,6 +5,7 @@ export function createPgIdentity(env=process.env){return createPgService(env,'vi
 export function createPgMatch(env=process.env){return createPgService(env,'virgins_match','match_api');}
 export function createPgConnect(env=process.env){return createPgService(env,'virgins_connect','connect_api');}
 export function createPgSecure(env=process.env){return createPgService(env,'virgins_secure','secure_api');}
+export function createPgPlus(env=process.env){return createPgService(env,'virgins_plus','plus_api');}
 function createPgService(env,role,schema){
  if(!['virgins_dev','virgins_test'].includes(env.PGDATABASE)||env.PGUSER!==role||
  !['127.0.0.1','localhost','::1'].includes(env.PGHOST)||!env.PGPASSWORD||

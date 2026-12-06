@@ -36,3 +36,6 @@ See [VIRGINS CONNECT](docs/CONNECT.md) for synthetic-only private text messaging
 
 ## Stage 6 security preview
 See [VIRGINS SECURE](docs/SECURE.md). Open /privacy-preview locally to inspect the synthetic web privacy shield; it is not an OS screenshot blocker.
+
+## Stage 7 billing preview
+See [VIRGINS PLUS](docs/PLUS.md). Synthetic payments only; no real funds or card collection.

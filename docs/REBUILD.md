@@ -36,3 +36,6 @@ See [messaging preview](CONNECT.md). Public membership remains closed.
 
 ## Stage 6 implementation
 See [security preview](SECURE.md). Native capture controls are reference code pending client integration; public membership remains closed.
+
+## Stage 7 implementation
+See [billing preview](PLUS.md). Real payment provider and live subscriptions remain disabled.
