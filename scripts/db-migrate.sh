@@ -20,6 +20,26 @@ SQL
 shopt -s nullglob
 files=(database/migrations/*.sql)
 (("${#files[@]}" > 0)) || { echo "No migrations" >&2; exit 1; }
+names=()
+for file in "${files[@]}"; do
+  name=$(basename "$file")
+  [[ "$name" =~ ^[0-9]{3}_[a-z0-9_]+\.sql$ ]] || { echo "Invalid migration filename" >&2; exit 1; }
+  names+=("'$name'")
+done
+list=$(IFS=,; echo "${names[*]}")
+cat >> "$plan" <<SQL
+SELECT EXISTS(SELECT 1 FROM migrations.applied WHERE version NOT IN ($list)) AS missing_file,
+       EXISTS(SELECT 1 FROM unnest(ARRAY[$list]::text[]) AS expected(version) WHERE NOT EXISTS(SELECT 1 FROM migrations.applied a WHERE a.version=expected.version) AND EXISTS(SELECT 1 FROM migrations.applied a WHERE a.version>expected.version)) AS out_of_order
+\\gset
+\\if :missing_file
+  \\echo Applied migration missing from repository
+  SELECT 1/0;
+\\endif
+\\if :out_of_order
+  \\echo Out-of-order migration rejected
+  SELECT 1/0;
+\\endif
+SQL
 for file in "${files[@]}"; do
   name=$(basename "$file")
   [[ "$name" =~ ^[0-9]{3}_[a-z0-9_]+\.sql$ ]] || { echo "Invalid migration filename" >&2; exit 1; }

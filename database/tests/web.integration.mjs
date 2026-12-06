@@ -46,12 +46,16 @@ test('integrated web preview: actual APIs, same-origin protection and private wo
    assert.equal((await req('match/preferences',{intention:'marriage',interests:['reading']},token)).status,200);
    assert.equal((await req('id/discovery-consent',{granted:true,policyVersion:'preview-v1'},token)).status,200);
    assert.equal((await req('match/visibility',{enabled:true},token)).status,200);
+   assert.equal((await req('id/me',undefined,token)).body.discoverable,true);
+   assert.equal((await req('match/visibility',{enabled:false},token)).status,200);
+   assert.equal((await req('id/me',undefined,token)).body.discoverable,false);
+   assert.equal((await req('match/visibility',{enabled:true},token)).status,200);
   }
   assert.equal((await req('match/discover',undefined,tokens[0])).body.profiles[0].id,ids[1]);
   assert.equal((await req('match/like',{targetId:ids[1]},tokens[0])).body.matched,false);
   assert.equal((await req('match/like',{targetId:ids[0]},tokens[1])).body.matched,true);
-  assert.equal((await req('connect/send',{targetId:ids[1],body:'Synthetic hello',clientId:randomUUID()},tokens[0])).status,200);
-  const history=await req('connect/history',{targetId:ids[0]},tokens[1]);assert.equal(history.status,200);assert.equal(history.body.messages[0].body,'Synthetic hello');
+  assert.equal((await req('connect/send',{targetId:ids[1],body:'Synthetic hello — café 🌿',clientId:randomUUID()},tokens[0])).status,200);
+  const history=await req('connect/history',{targetId:ids[0]},tokens[1]);assert.equal(history.status,200);assert.equal(history.body.messages[0].body,'Synthetic hello — café 🌿');
   assert.equal((await req('secure/admin/queue',undefined,tokens[0])).status,403);
   assert.equal((await req('secure/report',{targetId:ids[1],category:'other'},tokens[0])).status,200);
   assert.equal((await req('plus/status',undefined,tokens[0])).body.premium,false);

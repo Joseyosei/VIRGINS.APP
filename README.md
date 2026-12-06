@@ -54,3 +54,6 @@ See [VIRGINS CLOUD](docs/CLOUD.md) for opt-in private HTTPS gateway, encrypted b
 
 ## Stage 12 sandbox provider foundation
 See [VIRGINS LIVE SERVICES](docs/LIVE-SERVICES.md). Standalone test-mode adapters and mocked contract tests only; live providers disabled.
+
+## Stage 13 internal audit
+See [VIRGINS AUDIT](docs/AUDIT.md). Production launch remains blocked; CI success does not certify security or compliance.

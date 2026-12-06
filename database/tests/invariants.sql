@@ -6,7 +6,7 @@ DECLARE
  b uuid := '00000000-0000-4000-8000-000000000002';
  c uuid := '00000000-0000-4000-8000-000000000003';
 BEGIN
- IF (SELECT count(*) FROM migrations.applied WHERE version='001_initial.sql') <> 1 THEN RAISE EXCEPTION 'Migration ledger missing'; END IF;
+ IF (SELECT count(*) FROM migrations.applied) <> 7 OR (SELECT count(*) FROM migrations.applied WHERE version='001_initial.sql') <> 1 THEN RAISE EXCEPTION 'Migration ledger missing'; END IF;
  INSERT INTO identity.accounts(id,email) VALUES (a,'a@example.invalid'),(b,'b@example.invalid'),(c,'c@example.invalid');
  IF (SELECT state FROM identity.accounts WHERE id=a) <> 'pending' THEN RAISE EXCEPTION 'Account not pending'; END IF;
  BEGIN
@@ -63,6 +63,13 @@ BEGIN
  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('identity','private','dating','ops','billing') AND c.relkind='r' AND c.relrowsecurity) <> 20 THEN
   RAISE EXCEPTION 'RLS missing';
  END IF;
+ IF EXISTS (
+ SELECT 1 FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid
+ CROSS JOIN unnest(ARRAY['virgins_probe','virgins_identity','virgins_match','virgins_connect','virgins_secure','virgins_plus']) AS r(role_name)
+ WHERE n.nspname IN ('identity','private','dating','ops','billing') AND c.relkind='r'
+ AND (NOT c.relrowsecurity OR has_table_privilege(r.role_name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+ ) THEN RAISE EXCEPTION 'Runtime role has direct table access or RLS missing'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname IN ('virgins_probe','virgins_identity','virgins_match','virgins_connect','virgins_secure','virgins_plus') AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)) THEN RAISE EXCEPTION 'Runtime role elevated privileges'; END IF;
  RAISE NOTICE 'Database constraint, privacy and cleanup assertions passed';
 END
 $test$;

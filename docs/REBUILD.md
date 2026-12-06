@@ -54,3 +54,6 @@ See [private staging](CLOUD.md). No external hosting, VPN or production services
 
 ## Stage 12 provider foundation
 See [sandbox provider integration](LIVE-SERVICES.md). Real providers, signed reconciliation, monitoring and production secret management remain pending.
+
+## Stage 13 audit
+See [audit findings and launch blockers](AUDIT.md). Public release is NO-GO pending evidence and review.

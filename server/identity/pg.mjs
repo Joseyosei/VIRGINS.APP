@@ -20,14 +20,14 @@ function createPgService(env,role,schema){
   active++;
   try{return await new Promise((resolve,reject)=>{
    const child=spawn('psql',['-X','-qAt','-v','ON_ERROR_STOP=1'],{env:pgEnv,stdio:['pipe','pipe','pipe']});
-   let output='',done=false;
+   const chunks=[];let size=0,done=false;
    const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(value);};
    const timer=setTimeout(()=>{child.kill();finish(Error('Identity database timeout'));},8000);
    child.on('error',()=>finish(Error('Identity database unavailable')));
    child.stdin.on('error',()=>finish(Error('Identity database input failed')));
    child.stderr.resume();
-   child.stdout.on('data',chunk=>{output+=chunk;if(output.length>262144){child.kill();finish(Error('Identity database response too large'));}});
-   child.on('close',code=>{if(code!==0)return finish(Error('Identity database rejected request'));try{finish(null,JSON.parse(output));}catch{finish(Error('Invalid identity database response'));}});
+   child.stdout.on('data',chunk=>{size+=chunk.length;if(size>262144){child.kill();finish(Error('Identity database response too large'));return;}chunks.push(chunk);});
+   child.on('close',code=>{if(code!==0)return finish(Error('Identity database rejected request'));try{finish(null,JSON.parse(Buffer.concat(chunks).toString('utf8')));}catch{finish(Error('Invalid identity database response'));}});
    child.stdin.end("SELECT "+schema+".command('"+op+"',convert_from(decode('"+payload+"','base64'),'UTF8')::jsonb);\n");
   });}finally{active--;}
  };

@@ -86,3 +86,7 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
           VIRGINS_QA_PLAYWRIGHT: ${{ runner.temp }}/virgins-browser-qa/node_modules/playwright
         run: node --test database/tests/browser.integration.mjs
+      - name: Verify migration drift and missing-file rejection
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: bash scripts/test-migration-guards.sh

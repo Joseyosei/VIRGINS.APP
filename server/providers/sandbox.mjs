@@ -62,7 +62,7 @@ export function createFixtureProviders({env=process.env,clock=()=>Date.now()}={}
  sandboxConfig(env);
  const ageFixtures=new Map(),notifications=[],media=new Map();
  return Object.freeze({
-  startAge({email,accountId}){if(!testEmail.test(email)||!uuid(accountId)||ageFixtures.size>=100)fail();const id=randomUUID();ageFixtures.set(id,{accountId});return {id,testOnly:true};},
+  startAge({email,accountId}){if(typeof email!=='string'||!testEmail.test(email)||!uuid(accountId)||ageFixtures.size>=100)fail();const id=randomUUID();ageFixtures.set(id,{accountId});return {id,testOnly:true};},
   completeAge({id,accountId,scenario}){const f=ageFixtures.get(id);if(!f||f.accountId!==accountId||!['adult','minor','inconclusive'].includes(scenario))fail();ageFixtures.delete(id);return {accountId,adultConfirmed:scenario==='adult',testOnly:true,expiresAt:clock()+3600000};},
   notify({accountId,consented,kind}){if(!uuid(accountId)||consented!==true||!['account_security','new_activity'].includes(kind)||notifications.length>=100)fail();const item={id:randomUUID(),accountId,title:'VIRGINS',body:'Open the app for an update.',testOnly:true};notifications.push(item);return {...item};},
   putMedia({accountId,bytes}){if(!uuid(accountId)||!Buffer.isBuffer(bytes)||bytes.length<1||bytes.length>4096||media.size>=100)fail();const id=randomUUID();media.set(id,{accountId,bytes:Buffer.from(bytes)});return {id,testOnly:true};},
