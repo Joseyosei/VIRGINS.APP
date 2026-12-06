@@ -1,27 +1,6 @@
 import express from 'express';
-import { 
-  registerUser, 
-  verifyUserEmail,
-  createAiBio, 
-  editPhoto, 
-  createVideoIntro, 
-  getMatches,
-  getDateSpots 
-} from '../controllers/userController';
-
 const router = express.Router();
-
-// Auth & Profile
-router.post('/register', registerUser);
-router.get('/verify-email/:token', verifyUserEmail);
-
-// AI Features
-router.post('/generate-bio', createAiBio);
-router.post('/edit-photo', editPhoto);
-router.post('/generate-video', createVideoIntro);
-router.get('/date-ideas', getDateSpots);
-
-// Matching
-router.post('/matches', getMatches);
-
+// Fail closed: previous registration accepted arbitrary fields and logged verification tokens.
+// Discovery and AI are gated until server-owned identity, consent and projections are implemented.
+router.use((_req, res) => res.status(503).json({ message: 'Membership services are not available during infrastructure development' }));
 export default router;

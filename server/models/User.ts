@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema({
   },
   name: { type: String, required: true },
   gender: { type: String, required: true, enum: ['Man', 'Woman'] },
-  age: { type: Number, required: true },
+  age: { type: Number, required: true, min: 18, max: 120, validate: Number.isInteger },
   city: { type: String, required: true },
   
   // Faith & Values
@@ -39,7 +39,7 @@ const userSchema = new mongoose.Schema({
   
   // Security/Verification
   isEmailVerified: { type: Boolean, default: false },
-  emailVerificationToken: { type: String },
+  emailVerificationToken: { type: String, select: false },
   verificationData: {
     faceVerified: { type: Boolean, default: false },
     idVerified: { type: Boolean, default: false },
@@ -47,8 +47,8 @@ const userSchema = new mongoose.Schema({
   },
 
   // Auth
-  passwordHash: { type: String },
-  jwtRefreshToken: { type: String },
+  passwordHash: { type: String, select: false },
+  jwtRefreshToken: { type: String, select: false },
 
   // Location
   location: {
