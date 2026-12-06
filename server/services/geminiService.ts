@@ -1,7 +1,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
 // Initialize the Gemini AI client with API key from environment
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getAI = () => { if (!process.env.GEMINI_API_KEY) throw new Error('AI unavailable'); return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }); };
 
 /**
  * Generate a marriage-minded profile bio
@@ -20,7 +20,7 @@ export const generateProfileBio = async (data: any) => {
       Requirements: Respectful, wholesome, marriage-minded tone.
     `;
 
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
@@ -49,7 +49,7 @@ export const generateProfileBio = async (data: any) => {
  */
 export const editUserImage = async (imageBase64: string, prompt: string) => {
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
       model: 'gemini-2.5-flash-image',
       contents: {
         parts: [
@@ -82,7 +82,7 @@ export const editUserImage = async (imageBase64: string, prompt: string) => {
  */
 export const getDateIdeas = async (city: string, userInterests: string) => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `Suggest 3 wholesome, public date spots in ${city} suitable for a first date involving: ${userInterests}.`,
             config: {

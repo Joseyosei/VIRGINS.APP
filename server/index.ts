@@ -1,158 +1,59 @@
+import 'dotenv/config';
 import express from 'express';
-import { createServer } from 'http';
+import { createServer } from 'node:http';
 import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import helmet from 'helmet';
-import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import connectDB from './config/db';
+import { readConfig } from './config/security.mjs';
 import { setIO } from './lib/socket';
 import userRoutes from './routes/userRoutes';
 import authRoutes from './routes/authRoutes';
 import matchRoutes from './routes/matchRoutes';
-import messageRoutes from './routes/messageRoutes';
 import verificationRoutes from './routes/verificationRoutes';
 import premiumRoutes from './routes/premiumRoutes';
-import Message from './models/Message';
-import Conversation from './models/Conversation';
-import User from './models/User';
 
-dotenv.config();
-
+const config = readConfig();
 const app = express();
+app.disable('x-powered-by');
 const httpServer = createServer(app);
-
-const io = new SocketIOServer(httpServer, {
-  cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    methods: ['GET', 'POST'],
-    credentials: true
-  }
-});
-
+const io = new SocketIOServer(httpServer, { cors: { origin: config.clientOrigin, methods: ['GET','POST'] }, maxHttpBufferSize: 16384 });
+// Fail closed until Stage 5 integrates participant checks, block status, token expiry and abuse controls.
+io.use((_socket, next) => next(new Error('Realtime messaging is not available')));
 setIO(io);
-
-const PORT = process.env.PORT || 5000;
-
 app.use(helmet());
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  credentials: true
-}));
-app.use(express.json({ limit: '50mb' }) as any);
-
-connectDB();
-
+app.use(cors({ origin: config.clientOrigin }));
+app.use(express.json({ limit: '64kb' }));
+// Temporary single-process limiter; do not enable public traffic until shared edge rate limits are configured.
+const requests = new Map<string, { count: number; until: number }>();
+app.use('/api', (req, res, next) => {
+  const now = Date.now();
+  const key = req.ip || 'unknown';
+  if (requests.size >= 10000 && !requests.has(key)) return res.status(503).json({ message: 'Try again later' });
+  const bucket = requests.get(key);
+  const current = !bucket || bucket.until <= now ? {count: 0, until: now + 60000} : bucket;
+  current.count++;
+  requests.set(key, current);
+  if (current.count > 30) return res.status(429).json({ message: 'Too many requests' });
+  next();
+});
+const sweep = setInterval(() => { const now = Date.now(); for (const [k,v] of requests) if (v.until <= now) requests.delete(k); }, 60000);
+sweep.unref();
+app.get('/health/live', (_req,res) => res.json({ status: 'ok' }));
+app.get('/health/ready', (_req,res) => { const ready = mongoose.connection.readyState === 1; res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready' }); });
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/matches', matchRoutes);
-app.use('/api/messages', messageRoutes);
+// REST messaging is disabled during migration; its participant checks are hardened for later integration.
+app.use('/api/messages', (_req,res) => res.status(503).json({ message: 'Messaging is not yet available' }));
 app.use('/api/verify', verificationRoutes);
 app.use('/api/premium', premiumRoutes);
-
-app.get('/', (_req, res) => {
-  res.json({ message: 'Virgins API — Love Worth Waiting For.', socketio: 'enabled', version: '1.0.0' });
-});
-
-// ========================
-// SOCKET.IO
-// ========================
-
-io.use((socket, next) => {
-  const token = socket.handshake.auth?.token;
-  if (!token) return next(new Error('Authentication required'));
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'virgins_jwt_secret') as any;
-    (socket as any).userId = decoded.id;
-    next();
-  } catch {
-    next(new Error('Invalid token'));
-  }
-});
-
-const onlineUsers = new Map<string, string>();
-
-io.on('connection', async (socket) => {
-  const userId = (socket as any).userId as string;
-  if (!userId) return;
-
-  onlineUsers.set(userId, socket.id);
-  await User.findByIdAndUpdate(userId, { isOnline: true, lastSeen: new Date() }).catch(() => {});
-
-  io.emit('user_online', { userId });
-  socket.join(`user_${userId}`);
-
-  socket.on('join_room', (conversationId: string) => {
-    if (conversationId) socket.join(`conv_${conversationId}`);
-  });
-
-  socket.on('leave_room', (conversationId: string) => {
-    if (conversationId) socket.leave(`conv_${conversationId}`);
-  });
-
-  socket.on('send_message', async (data: { conversationId: string; content: string; type?: string }) => {
-    try {
-      const { conversationId, content, type = 'text' } = data;
-      if (!conversationId || !content?.trim()) return;
-
-      const conv = await Conversation.findById(conversationId);
-      if (!conv || !conv.participants.map(p => p.toString()).includes(userId)) return;
-
-      const message = await Message.create({
-        conversationId,
-        senderId: userId,
-        content: content.trim(),
-        type
-      });
-
-      await Conversation.findByIdAndUpdate(conversationId, {
-        lastMessage: content.trim(),
-        lastMessageAt: new Date()
-      });
-
-      io.to(`conv_${conversationId}`).emit('receive_message', {
-        ...message.toObject(),
-        senderId: userId
-      });
-    } catch (err) {
-      console.error('[Socket] send_message error:', err);
-    }
-  });
-
-  socket.on('typing_start', (conversationId: string) => {
-    if (conversationId) socket.to(`conv_${conversationId}`).emit('typing_start', { userId, conversationId });
-  });
-
-  socket.on('typing_stop', (conversationId: string) => {
-    if (conversationId) socket.to(`conv_${conversationId}`).emit('typing_stop', { userId, conversationId });
-  });
-
-  socket.on('message_read', async (data: { messageId: string; conversationId: string }) => {
-    try {
-      await Message.findByIdAndUpdate(data.messageId, { readAt: new Date() });
-      socket.to(`conv_${data.conversationId}`).emit('message_read', {
-        messageId: data.messageId,
-        readAt: new Date()
-      });
-    } catch (err) {
-      console.error('[Socket] message_read error:', err);
-    }
-  });
-
-  socket.on('disconnect', async () => {
-    onlineUsers.delete(userId);
-    await User.findByIdAndUpdate(userId, { isOnline: false, lastSeen: new Date() }).catch(() => {});
-    io.emit('user_offline', { userId });
-  });
-});
-
-app.use((err: any, _req: any, res: any, _next: any) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Server Error', error: err.message });
-});
-
-httpServer.listen(PORT, () => {
-  console.log(`[Virgins API] Server + Socket.io running on port ${PORT}`);
-});
-
+app.use((_req,res) => res.status(404).json({ message: 'Not found' }));
+app.use((err: any, _req: any, res: any, _next: any) => { const status = err?.type === 'entity.too.large' ? 413 : err?.type === 'entity.parse.failed' ? 400 : 500; res.status(status).json({ message: 'Request failed' }); });
+async function start() {
+  await connectDB();
+  httpServer.listen(config.port, config.production ? '0.0.0.0' : '127.0.0.1', () => console.log('Virgins API listening'));
+}
+start().catch(() => { console.error('API startup failed; check configuration and database connectivity'); process.exit(1); });
 export { io };

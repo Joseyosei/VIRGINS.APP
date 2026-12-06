@@ -315,7 +315,7 @@ const MatchmakerDemo: React.FC = () => {
 
                   <section>
                     <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">The Purity Story</h4>
-                    <p className="text-slate-600 text-lg leading-relaxed italic">"{viewingProfile.bio || viewingProfile.profile.bio}"</p>
+                    <p className="text-slate-600 text-lg leading-relaxed italic">"{viewingProfile.profile.bio}"</p>
                   </section>
 
                   <div className="pt-8 border-t border-slate-100 flex gap-4">

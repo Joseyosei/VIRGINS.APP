@@ -1,0 +1,43 @@
+name: Core CI
+on:
+  push:
+    branches: [main, 'stage-2/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      # Temporary remediation: generate a candidate lockfile without forcing major upgrades.
+      # Review and commit the resulting lockfile, then replace resolution/remediation with npm ci.
+      - name: Resolve dependency graph
+        id: resolve
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Apply compatible security updates to candidate lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts --audit-level=high
+      - name: Install dependencies
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        id: install
+        run: npm ci
+      - name: Production build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+      - name: Dependency security audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit --audit-level=high
+      - name: Upload candidate lockfile for review
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-candidate-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7

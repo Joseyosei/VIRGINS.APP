@@ -1,12 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getAI = () => { if (!process.env.GEMINI_API_KEY) throw new Error('AI unavailable'); return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }); };
 
 /**
  * Generate a video intro from a profile photo using Veo
  */
 export const generateVideoIntro = async (imageBase64: string, name: string) => {
   try {
+    const ai = getAI();
     // 1. Start generation operation
     let operation = await ai.models.generateVideos({
       model: 'veo-3.1-fast-generate-preview',
@@ -36,7 +37,7 @@ export const generateVideoIntro = async (imageBase64: string, name: string) => {
     // 4. Fetch the actual video bytes using the API Key (server-side fetch to keep key safe)
     // Note: In a real production app, you might upload this stream directly to S3/Cloud Storage
     // rather than returning raw bytes to the client.
-    const videoResponse = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
+    const videoResponse = await fetch(downloadLink, { headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY! } });
     const videoBuffer = await videoResponse.arrayBuffer();
     
     // Fix: Access Buffer via globalThis to resolve "Cannot find name 'Buffer'" error
