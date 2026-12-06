@@ -1,20 +1,26 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# VIRGINS.APP — clean rebuild
 
-# Run and deploy your AI Studio app
+Love worth waiting for.
 
-This contains everything you need to run your app locally.
+This is a fresh, dependency-free Node.js 22 web and API preview. It deliberately replaces the previous application tree **on the rebuild branch only**. Prior work, commits and pull requests remain available in Git history. No previous member data, keys, SDKs or application code is imported.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1aAoCjlNwc3phaYfQvSm555gm_0rjF_d9
+## Run locally
+```sh
+npm ci --ignore-scripts
+npm run build
+npm test
+npm audit --audit-level=high
+npm start
+```
+Open http://127.0.0.1:3000. The server binds to loopback only. No credentials or database required. `npm run dev` enables watch mode. Static output is in dist/; the preview server serves the public/ source. Do not host for public use before review.
 
-## Run Locally
+## What works
+- Responsive public preview and brand identity; no fake profiles or signup claims.
+- Explicit allowlisted static routes, status and health API, basic defensive HTTP headers and limits.
+- Pure eligibility and reciprocal matching rules with synthetic test fixtures. These do not perform age or identity verification and are not exposed to users.
+- Committed package lockfile, build, regression tests and mandatory audit in CI.
 
-**Prerequisites:**  Node.js
+## What does not work yet
+No signup, login, real profiles, persistence, identity verification, real matching, messaging, moderation, subscriptions, or native clients. No production infrastructure or migrations. Current readiness endpoint covers the preview only.
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+See [rebuild plan](docs/REBUILD.md) and [security](SECURITY.md). The repository remains public. Old commits may contain exposed credentials; rotate and review history independently. No old production accounts or database records were changed.
